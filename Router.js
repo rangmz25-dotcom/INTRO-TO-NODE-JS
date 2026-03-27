@@ -1,14 +1,33 @@
+const fs = require('fs');
+
+function readHTMLFile(fileName) {
+  try {
+    const fileContent = fs.readFileSync(fileName);
+    return fileContent;
+  } catch (err) {
+    console.log(err.message);
+    return '';
+  }
+}
+
 const routes = {
-    '/info': '<h1>Info Page</h1>',
-    '/contact': '<h1>Contact Page</h1>',
-    '/about': '<h1>About Page</h1>'
+  '/': './views/index.html',
+  '/about': './views/about.html',
+  '/info': './views/Info.html',
 };
 
-const router = (req, res) => {
-    res.setHeader('Content-Type', 'text/html');
+function handle(request, response) {
+  const url = request.url;
+  console.log(`Someone opens ${url}`);
 
-    const page = routes[req.url] || '<h1>Welcome!</h1>';
-    res.end(page);
-};
+  response.setHeader('Content-Type', 'text/html');
+  if (!routes[url]) {
+    response.statusCode = 404;
+    response.end('<h1>Page not found</h1>');
+  } else {
+    response.statusCode = 200;
+    response.end(readHTMLFile(routes[url]));
+  }
+}
 
-module.exports = router;
+module.exports = handle;
